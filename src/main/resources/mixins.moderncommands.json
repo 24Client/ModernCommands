@@ -1,0 +1,17 @@
+{
+    "required": true,
+    "compatibilityLevel": "JAVA_8",
+    "minVersion": "0.8",
+    "package": "org.polyfrost.moderncommands.mixin",
+    "refmap": "mixins.moderncommands.refmap.json",
+    "verbose": true,
+    "client": [
+        "Mixin_TextFieldWidget",
+        "Mixin_ChatScreen",
+        "Mixin_CommandBlockScreen",
+        "Mixin_ClientPlayNetworkHandler"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "name": "${mod_name}",
+  "icon": "icon.png",
+  "version": "${mod_version}",
+  "description": "Backports Minecraft's modern 1.13+ command suggestions, syntax highlighting, usage hints, and tab completion to Minecraft 1.8.9.",
+  "authors": [
+    "24Client"
+  ],
+  "entrypoints": {
+    "client": [
+      {
+        "value": "org.polyfrost.moderncommands.ModernCommandsEntrypoint"
+      }
+    ]
+  },
+  "mixins": [
+    "mixins.${mod_id}.json"
+  ],
+  "license": "GPL-3.0",
+  "environment": "client",
+  "depends": {
+    "minecraft": "${minecraft_version_range}",
+    "fabricloader": ">=${loader_version}",
+    "oneconfigv1": ">=${oneconfig_version}",
+    "fabric-language-kotlin": "*"
+  }
+}
