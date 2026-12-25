@@ -10,6 +10,7 @@ import net.minecraft.entity.particle.ParticleType
 import net.minecraft.item.Item
 import net.minecraft.util.math.BlockPos
 import net.minecraft.world.HitResult
+import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils
 import java.lang.reflect.Field
 import java.util.Locale
 
@@ -30,6 +31,7 @@ interface CommandEnvironment {
     fun gameRuleNames(): List<String>
     fun lookedAtBlock(): BlockCoords?
     fun isSingleplayer(): Boolean
+    fun isHypixel(): Boolean
     fun serverProvidedCommandList(): Boolean
     fun availableServerCommandNames(): Set<String>
     fun singleplayerCustomUsages(): Map<String, String>
@@ -162,6 +164,19 @@ object MinecraftCommandEnvironment : CommandEnvironment {
         return mc.isIntegratedServerRunning && mc.server != null
     }
 
+    override fun isHypixel(): Boolean {
+        if (!ModernCommandsConfig.hypixelCommandSchemas || isSingleplayer()) return false
+        val onHypixel = try {
+            HypixelUtils.isHypixel()
+        } catch (_: Throwable) {
+            false
+        }
+        if (onHypixel) return true
+        val address = Minecraft.getInstance()?.currentServerEntry?.ip?.lowercase(Locale.ROOT)?.trim() ?: return false
+        val host = address.substringBefore(':').trimEnd('.')
+        return host == "hypixel.net" || host.endsWith(".hypixel.net")
+    }
+
     override fun serverProvidedCommandList(): Boolean {
         if (isSingleplayer()) return true
         return ServerSuggestionCache.hasServerCommandList
@@ -184,7 +199,25 @@ object MinecraftCommandEnvironment : CommandEnvironment {
             }
             return names
         }
-        return ServerSuggestionCache.discoveredCommands
+        val merged = LinkedHashSet<String>(ServerSuggestionCache.discoveredCommands)
+        // Also learn commands already sent by the player in this session's chat history.
+        val recent = mc.gui?.chat?.recentMessages
+        if (recent != null) {
+            for (msg in recent) {
+                extractCommandName(msg)?.let { merged.add(it) }
+            }
+        }
+        return merged
+    }
+
+    @JvmStatic
+    fun extractCommandName(message: String?): String? {
+        if (message == null || !message.startsWith("/")) return null
+        val body = message.substring(1).trimStart()
+        if (body.isEmpty()) return null
+        val end = body.indexOfFirst { Character.isWhitespace(it) }
+        val name = (if (end < 0) body else body.substring(0, end)).lowercase(Locale.ROOT)
+        return name.takeIf { it.isNotEmpty() }
     }
 
     override fun singleplayerCustomUsages(): Map<String, String> {

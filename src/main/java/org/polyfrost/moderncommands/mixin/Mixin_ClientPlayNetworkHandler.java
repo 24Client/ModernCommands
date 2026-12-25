@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.text.Text;
 import org.polyfrost.moderncommands.client.ModernCommandsConfig;
 import org.polyfrost.moderncommands.client.ServerSuggestionCache;
@@ -21,6 +22,11 @@ public abstract class Mixin_ClientPlayNetworkHandler {
     @Inject(method = "handleLogin", at = @At("HEAD"))
     private void moderncommands$onLogin(LoginS2CPacket packet, CallbackInfo ci) {
         ServerSuggestionCache.resetConnectionState();
+    }
+
+    @Inject(method = "handlePlayerRespawn", at = @At("HEAD"))
+    private void moderncommands$onRespawn(PlayerRespawnS2CPacket packet, CallbackInfo ci) {
+        ServerSuggestionCache.onServerSwitch();
     }
 
     @Inject(method = "onDisconnect", at = @At("HEAD"))

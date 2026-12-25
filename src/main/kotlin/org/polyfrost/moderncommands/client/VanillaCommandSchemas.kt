@@ -317,26 +317,38 @@ object VanillaCommandSchemas {
     @JvmStatic
     fun buildDispatcher(env: CommandEnvironment): CommandDispatcher<CommandEnvironment> {
         val dispatcher = CommandDispatcher<CommandEnvironment>()
-        val allowedNames: Set<String>? = if (env.serverProvidedCommandList()) {
+        val registeredNames = HashSet<String>()
+
+        if (!env.isSingleplayer() && env.isHypixel()) {
+            HypixelCommandSchemas.registerInto(dispatcher)
+            for (child in dispatcher.root.children) {
+                registeredNames.add(child.name.lowercase(Locale.ROOT))
+            }
+        }
+
+        val allowedNames: Set<String>? = if (env.isSingleplayer() || env.serverProvidedCommandList()) {
             env.availableServerCommandNames()
         } else {
             null
         }
         val allVanillaBuilders = createAllVanillaCommands()
-        val registeredVanillaNames = HashSet<String>()
         for ((name, builder) in allVanillaBuilders) {
+            if (name in registeredNames) continue
             if (allowedNames == null || name in allowedNames) {
                 dispatcher.register(builder)
-                registeredVanillaNames.add(name)
+                registeredNames.add(name)
             }
         }
-        // Register extra commands discovered from server or singleplayer custom commands.
-        if (allowedNames != null) {
+
+        // Register extra commands discovered from server, session history, or singleplayer custom commands.
+        val serverNames = env.availableServerCommandNames()
+        if (serverNames.isNotEmpty()) {
             val customUsages = env.singleplayerCustomUsages()
-            for (cmdName in allowedNames) {
-                if (cmdName in registeredVanillaNames || cmdName.isBlank()) continue
+            for (cmdName in serverNames) {
+                if (cmdName in registeredNames || cmdName.isBlank()) continue
                 val usage = customUsages[cmdName]
                 dispatcher.register(createGenericServerCommand(cmdName, usage))
+                registeredNames.add(cmdName)
             }
         }
         return dispatcher

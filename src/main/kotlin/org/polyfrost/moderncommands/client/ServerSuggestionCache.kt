@@ -53,6 +53,26 @@ object ServerSuggestionCache {
     }
 
     /**
+     * Called when switching backend servers/lobbies on a proxy (e.g., Hypixel Lobby -> BedWars -> SkyBlock)
+     * so the new backend's commands are probed cleanly while retaining already-discovered commands.
+     */
+    @JvmStatic
+    fun onServerSwitch() {
+        rootProbeSent = false
+        rootProbeInFlight = false
+        pendingRequestText = null
+        lastResponseText = null
+        lastResponseValues = emptyList()
+    }
+
+    /** Records a command name that the user actually executed so it stays autocompleteable. */
+    @JvmStatic
+    fun recordSentCommand(message: String?) {
+        val name = MinecraftCommandEnvironment.extractCommandName(message) ?: return
+        _discoveredCommands.add(name)
+    }
+
+    /**
      * Sends a single one-time "/" probe per multiplayer connection when the user starts typing a command,
      * discovering the server's command list just like vanilla's initial Tab on "/".
      */

@@ -52,6 +52,14 @@ object ModernCommandsConfig : Config(
 
     @JvmStatic
     @Switch(
+        title = "Hypixel Command Schemas",
+        description = "Add built-in autocomplete and syntax highlighting for Hypixel proxy commands.",
+        category = "General",
+    )
+    var hypixelCommandSchemas = true
+
+    @JvmStatic
+    @Switch(
         title = "Command Block Support",
         description = "Enable modern suggestions and syntax highlighting in command blocks.",
         category = "General",
@@ -85,6 +93,7 @@ object ModernCommandsConfig : Config(
         addDependency("syntaxHighlighting", "enabled")
         addDependency("showUsageHints", "enabled")
         addDependency("completePlayersInCommands", "enabled")
+        addDependency("hypixelCommandSchemas", "enabled")
         addDependency("commandBlockSupport", "enabled")
         addDependency("maxVisibleSuggestions", "enabled")
         addDependency("backgroundOpacity", "enabled")

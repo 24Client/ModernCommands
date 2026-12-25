@@ -53,6 +53,7 @@ class CommandSuggestionEngine(
 
     private fun computeEnvSignature(): Int {
         var hash = if (env.isSingleplayer()) 1 else 0
+        hash = 31 * hash + if (env.isHypixel()) 1 else 0
         hash = 31 * hash + if (env.serverProvidedCommandList()) 1 else 0
         hash = 31 * hash + env.availableServerCommandNames().hashCode()
         return hash
@@ -164,7 +165,10 @@ class CommandSuggestionEngine(
         val matchedVanillaCommand = vanillaParse.context.nodes.isNotEmpty()
 
         // Determine primary parse for syntax highlighting & usage hints.
-        val strictCommandList = env.serverProvidedCommandList()
+        // Only Singleplayer has an authoritative, exhaustive command list; multiplayer servers
+        // (especially BungeeCord/Velocity proxies like Hypixel) frequently omit proxy/alias commands
+        // from TabComplete("/"), so unknown commands in multiplayer must not be falsely flagged red.
+        val strictCommandList = env.isSingleplayer()
         val useClientPrimary = matchedClientCommand && !matchedVanillaCommand
         val isGenericUnknown = !matchedVanillaCommand && !matchedClientCommand && !strictCommandList && fullText.length > commandStart
         val primaryParse: ParseResults<*>? = when {

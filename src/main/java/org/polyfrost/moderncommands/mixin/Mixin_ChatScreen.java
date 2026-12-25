@@ -7,6 +7,7 @@ import org.lwjgl.input.Mouse;
 import org.polyfrost.moderncommands.client.MinecraftCommandEnvironment;
 import org.polyfrost.moderncommands.client.ModernCommandSuggestions;
 import org.polyfrost.moderncommands.client.ModernCommandsConfig;
+import org.polyfrost.moderncommands.client.ServerSuggestionCache;
 import org.polyfrost.moderncommands.hook.SuggestionScreenHook;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -54,6 +55,19 @@ public abstract class Mixin_ChatScreen extends Screen implements SuggestionScree
     private void moderncommands$keyPressed(char chr, int key, CallbackInfo ci) {
         if (this.moderncommands$suggestions != null && this.moderncommands$suggestions.keyPressed(key)) {
             ci.cancel();
+        }
+    }
+
+    @Inject(
+        method = "keyPressed",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screen/game/ChatScreen;sendChatMessage(Ljava/lang/String;)V"
+        )
+    )
+    private void moderncommands$recordSentCommand(char chr, int key, CallbackInfo ci) {
+        if (this.chatField != null) {
+            ServerSuggestionCache.recordSentCommand(this.chatField.getText().trim());
         }
     }
 

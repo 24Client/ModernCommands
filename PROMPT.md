@@ -25,9 +25,10 @@ Backports Minecraft's modern 1.13+ command typing experience (`CommandSuggestion
   - Unparsed trailing tokens / syntax errors: Red (`0xFFFF5555`).
 - Displays smart expected-argument usage hints (gray) and parse error messages (red) above the chat input bar (or below command block input) when the suggestion list is not open.
 - Includes a full 1.8.9 vanilla Brigadier command schema (all 1.8.9 commands with target selectors, coordinates with `~` and looked-at block coords, blocks, items, entities, potion effects, enchantments, particles, gamerules, and NBT compounds), merged with:
-  - **Singleplayer**: active server commands filtered to player permissions, plus custom command usages.
+  - **Singleplayer**: active server commands filtered to player permissions, plus custom command usages (strict unknown-command error checking).
   - **OneConfig client commands**: live client-side Brigadier dispatcher nodes.
-  - **Multiplayer**: one-time `/` command discovery probe + debounced `CommandSuggestionsC2SPacket` queries, with graceful syntax coloring for servers that hide their command list so unknown plugin commands are colored cleanly rather than marked red.
+  - **Hypixel proxy schemas** (toggleable via `Hypixel Command Schemas`, auto-active on Hypixel): built-in Brigadier schemas for BungeeCord proxy commands omitted by backend Spigot `TabComplete("/")` responses (`/party`/`/p`, `/friend`/`/f`, `/guild`/`/g`, `/msg`/`/w`/`/tell`, `/r`/`/reply`, `/chat`/`/pc`/`/gc`/`/ac`, `/lobby`/`/l`/`/hub`, `/play`, `/duel`, `/warp`, `/ignore`, `/report`/`/wdr`, `/rejoin`, `/visit`, `/boop`, etc.).
+  - **Multiplayer**: per-lobby `/` command discovery probe (refreshed across proxy server switches on `PlayerRespawnS2CPacket`), session-learned commands from sent chat history, and debounced `CommandSuggestionsC2SPacket` queries. Unknown multiplayer commands are never falsely marked red because 1.8.9 servers/proxies do not advertise exhaustive command lists; instead they receive clean generic syntax coloring (`/cmd` gray, arguments cycling the 5 accent colors) alongside server and online-player completions.
 
 ### 3. Player Name Autocomplete Inside Commands & Regular Chat
 - Regular chat messages suggest matching online players on `Tab`.
@@ -35,4 +36,4 @@ Backports Minecraft's modern 1.13+ command typing experience (`CommandSuggestion
 
 ### 4. Interoperability & Configuration
 - Renders on top of Chatting's tabs/buttons, prioritizes suggestion clicks/scrolls over underlying widgets, scales cleanly with Chatting's Chat GUI Scale, and automatically hides when `chatField` loses focus (e.g. while typing in Chatting's Search box).
-- OneConfig settings (`Modern Commands`): `Enable Modern Commands`, `Auto-Show Suggestions`, `Syntax Highlighting`, `Usage & Error Hints`, `Complete Player Names in Commands`, `Command Block Support`, `Max Visible Suggestions`, and `Background Opacity`.
+- OneConfig settings (`Modern Commands`): `Enable Modern Commands`, `Auto-Show Suggestions`, `Syntax Highlighting`, `Usage & Error Hints`, `Complete Player Names in Commands`, `Hypixel Command Schemas`, `Command Block Support`, `Max Visible Suggestions`, and `Background Opacity`.

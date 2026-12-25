@@ -24,6 +24,7 @@ class ModernCommandsEngineTest {
     private class FakeEnvironment(
         private val players: List<String> = listOf("Joel", "Alex", "Steve", "John"),
         private val singleplayer: Boolean = true,
+        private val hypixel: Boolean = false,
         private val serverListProvided: Boolean = true,
         private val serverCommands: Set<String> = setOf("gamemode", "give", "tp", "time", "weather", "tell", "msg", "setblock", "fill", "effect", "enchant"),
         private val lookedAt: BlockCoords? = BlockCoords(10, 64, -20),
@@ -39,6 +40,7 @@ class ModernCommandsEngineTest {
         override fun gameRuleNames(): List<String> = MinecraftCommandEnvironment.DEFAULT_1_8_9_GAMERULES
         override fun lookedAtBlock(): BlockCoords? = lookedAt
         override fun isSingleplayer(): Boolean = singleplayer
+        override fun isHypixel(): Boolean = hypixel
         override fun serverProvidedCommandList(): Boolean = serverListProvided
         override fun availableServerCommandNames(): Set<String> = serverCommands
         override fun singleplayerCustomUsages(): Map<String, String> = emptyMap()
@@ -227,5 +229,70 @@ class ModernCommandsEngineTest {
         assertFalse(MinecraftCommandEnvironment.isValidPlayerName("\u00a7cNPC"))
         assertFalse(MinecraftCommandEnvironment.isValidPlayerName("Fake Player"))
         assertFalse(MinecraftCommandEnvironment.isValidPlayerName(""))
+    }
+
+    @Test
+    fun `Hypixel partial server list keeps proxy commands like party and p without false red errors`() {
+        // Simulates Hypixel's backend Spigot returning only /advent and /pl for TabComplete("/").
+        val env = FakeEnvironment(
+            players = listOf("Joel", "John", "Alex"),
+            singleplayer = false,
+            hypixel = true,
+            serverListProvided = true,
+            serverCommands = setOf("advent", "pl"),
+        )
+        val engine = CommandSuggestionEngine(env)
+
+        // Typing "/" suggests /p, /party, /pl, and /advent together.
+        val rootSlash = engine.analyze("/", 1, commandsOnly = false)
+        val slashTexts = rootSlash.suggestions.map { it.text }
+        assertTrue("p" in slashTexts)
+        assertTrue("party" in slashTexts)
+        assertTrue("pl" in slashTexts)
+        assertTrue("advent" in slashTexts)
+
+        // Typing "/p" suggests extensions (/party, /pl, /play) and does not highlight /p red.
+        val rootP = engine.analyze("/p", 2, commandsOnly = false)
+        val rootTexts = rootP.suggestions.map { it.text }
+        assertTrue("party" in rootTexts)
+        assertTrue("pl" in rootTexts)
+        assertTrue("play" in rootTexts)
+        val rootPSpans = engine.formatVisibleText(rootP, "/p", "/p", 0)!!
+        assertFalse(rootPSpans.any { it.color == CommandSyntaxHighlighter.COLOR_ERROR })
+
+        // /advent from backend Spigot is still present too.
+        val rootAdv = engine.analyze("/adv", 4, commandsOnly = false)
+        assertTrue("advent" in rootAdv.suggestions.map { it.text })
+
+        // /party invite Jo highlights cleanly (no red error!) and suggests Joel + John.
+        val partyInvite = "/party invite Jo"
+        val partyAnalysis = engine.analyze(partyInvite, partyInvite.length, commandsOnly = false)
+        assertEquals(listOf("Joel", "John"), partyAnalysis.suggestions.map { it.text })
+        val partySpans = engine.formatVisibleText(partyAnalysis, partyInvite, partyInvite, 0)!!
+        assertFalse(partySpans.any { it.color == CommandSyntaxHighlighter.COLOR_ERROR })
+        assertEquals(CommandSyntaxHighlighter.ARGUMENT_COLORS[0], partySpans.first { it.text == "Jo" }.color)
+
+        // /p <player> shorthand also highlights cleanly without red errors.
+        val shortParty = "/p Joel"
+        val shortAnalysis = engine.analyze(shortParty, shortParty.length, commandsOnly = false)
+        val shortSpans = engine.formatVisibleText(shortAnalysis, shortParty, shortParty, 0)!!
+        assertFalse(shortSpans.any { it.color == CommandSyntaxHighlighter.COLOR_ERROR })
+
+        // Unlisted custom command on multiplayer with partial `/` list NEVER turns red!
+        val unknownMp = "/someproxycmd Jo"
+        val unknownAnalysis = engine.analyze(unknownMp, unknownMp.length, commandsOnly = false)
+        val unknownSpans = engine.formatVisibleText(unknownAnalysis, unknownMp, unknownMp, 0)!!
+        assertFalse(unknownSpans.any { it.color == CommandSyntaxHighlighter.COLOR_ERROR })
+        assertEquals(listOf("Joel", "John"), unknownAnalysis.suggestions.map { it.text })
+    }
+
+    @Test
+    fun `singleplayer still flags genuinely unknown commands in red`() {
+        val env = FakeEnvironment(singleplayer = true)
+        val engine = CommandSuggestionEngine(env)
+        val text = "/notacommand"
+        val analysis = engine.analyze(text, text.length, commandsOnly = false)
+        val spans = engine.formatVisibleText(analysis, text, text, 0)!!
+        assertTrue(spans.any { it.color == CommandSyntaxHighlighter.COLOR_ERROR })
     }
 }
