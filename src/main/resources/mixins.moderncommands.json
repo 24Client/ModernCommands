@@ -9,7 +9,9 @@
         "Mixin_TextFieldWidget",
         "Mixin_ChatScreen",
         "Mixin_CommandBlockScreen",
-        "Mixin_ClientPlayNetworkHandler"
+        "Mixin_ClientPlayNetworkHandler",
+        "Mixin_Minecraft",
+        "Mixin_ClientPlayerInteractionManager"
     ],
     "injectors": {
         "defaultRequire": 1

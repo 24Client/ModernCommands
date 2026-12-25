@@ -34,6 +34,14 @@ Backports Minecraft's modern 1.13+ command typing experience (`CommandSuggestion
 - Regular chat messages suggest matching online players on `Tab`.
 - Mid-command arguments (including multiplayer plugin commands such as `/p invite <player>`, `/msg <player>`, `/duel <player>`, `/f add <player>`) automatically suggest and tab-complete matching online players (filtering out formatting-code / version-2-UUID tab NPCs) even when the server returns no completions.
 
-### 4. Interoperability & Configuration
+### 4. F3+F4 Game Mode Switcher (`GameModeSwitcherScreen`)
+- Backports Minecraft 1.16+'s F3+F4 Game Mode Switcher menu:
+  - Hold `F3` and press `F4` to open the centered `125×75` switcher overlay (supports resource-pack overrides at `assets/minecraft/textures/gui/container/gamemode_switcher.png` with a built-in fallback texture), without pausing the game or clearing shaders.
+  - Displays all 4 modes in exact vanilla order (`Creative` — Grass Block, `Survival` — Iron Sword, `Adventure` — Map, `Spectator` — Eye of Ender) in `26×26` slots with `5px` padding (`ALL_SLOTS_WIDTH = 119`), gold selection border, selected mode title above, and `[ F4 ] Next` hint below.
+  - Tracks previous game mode history on `ClientPlayerInteractionManager.setGameMode` (reset on login/disconnect): defaults to the previously active mode, or `Survival` if currently in `Creative`, else `Creative`.
+  - Tap `F4` while holding `F3` to cycle through modes (resetting mouse hover hysteresis), move the mouse to hover any slot, press `Escape` to cancel without switching, or release `F3` to apply (`/gamemode <mode>`) and close cleanly (including singleplayer cheat permission check with `[Debug]: Unable to open game mode switcher, no permission` feedback).
+
+### 5. Interoperability & Configuration
 - Renders on top of Chatting's tabs/buttons, prioritizes suggestion clicks/scrolls over underlying widgets, scales cleanly with Chatting's Chat GUI Scale, and automatically hides when `chatField` loses focus (e.g. while typing in Chatting's Search box).
-- OneConfig settings (`Modern Commands`): `Enable Modern Commands`, `Auto-Show Suggestions`, `Syntax Highlighting`, `Usage & Error Hints`, `Complete Player Names in Commands`, `Hypixel Command Schemas`, `Command Block Support`, `Max Visible Suggestions`, and `Background Opacity`.
+- Plays cleanly with PolyPlus's `Toggle F3 on Key Release` (`F3+F4` never toggles the F3 debug overlay).
+- OneConfig settings (`Modern Commands`): `Enable Modern Commands`, `Auto-Show Suggestions`, `Syntax Highlighting`, `Usage & Error Hints`, `Complete Player Names in Commands`, `Hypixel Command Schemas`, `Command Block Support`, `Game Mode Switcher (F3+F4)`, `Max Visible Suggestions`, and `Background Opacity`.

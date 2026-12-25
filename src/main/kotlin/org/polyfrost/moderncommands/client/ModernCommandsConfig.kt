@@ -67,6 +67,14 @@ object ModernCommandsConfig : Config(
     var commandBlockSupport = true
 
     @JvmStatic
+    @Switch(
+        title = "Game Mode Switcher (F3+F4)",
+        description = "Open the quick game mode switcher menu when pressing F3+F4.",
+        category = "Game Mode Switcher",
+    )
+    var gameModeSwitcher = true
+
+    @JvmStatic
     @Slider(
         title = "Max Visible Suggestions",
         description = "Maximum number of suggestion rows shown at once in chat.",
@@ -95,6 +103,7 @@ object ModernCommandsConfig : Config(
         addDependency("completePlayersInCommands", "enabled")
         addDependency("hypixelCommandSchemas", "enabled")
         addDependency("commandBlockSupport", "enabled")
+        addDependency("gameModeSwitcher", "enabled")
         addDependency("maxVisibleSuggestions", "enabled")
         addDependency("backgroundOpacity", "enabled")
     }
